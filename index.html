@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PM排班管理系统</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">内部排班展示</p>
+        <h1>PM排班管理系统</h1>
+      </div>
+      <button id="adminEntry" class="admin-pill" type="button" aria-label="管理员入口">
+        <span id="adminStatusDot" class="status-dot"></span>
+        <span id="adminStatusText">管理员</span>
+      </button>
+    </header>
+
+    <main class="shell">
+      <section class="overview-band" aria-label="排班概览">
+        <div class="overview-copy">
+          <h2>会议主持轮值总览</h2>
+          <p>展示迭代会、网络站会、产品周会的本次与下次主持安排，管理员登录后可调整人员、顺序和会议规则。</p>
+        </div>
+        <div class="mini-stats">
+          <div>
+            <strong id="statPeople">0</strong>
+            <span>排班人员</span>
+          </div>
+          <div>
+            <strong id="statMeetings">3</strong>
+            <span>会议类型</span>
+          </div>
+          <div>
+            <strong id="statNextDate">--</strong>
+            <span>最近会议</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="meeting-manager admin-only" aria-label="会议类型管理">
+        <div>
+          <p class="eyebrow">会议类型管理</p>
+          <h2>新增会议类型</h2>
+        </div>
+        <form id="meetingForm" class="inline-form meeting-form">
+          <input id="meetingName" type="text" placeholder="输入会议名称" autocomplete="off" />
+          <input id="meetingStartDate" type="date" />
+          <button type="submit">新增会议</button>
+        </form>
+      </section>
+
+      <section id="meetingsGrid" class="meetings-grid" aria-label="会议排班"></section>
+
+    </main>
+
+    <dialog id="setupDialog" class="modal">
+      <form id="setupForm" method="dialog" class="modal-card">
+        <h2>创建管理员</h2>
+        <p>首次访问需要创建管理员。之后所有人都能查看排班，只有管理员登录后可以修改。</p>
+        <label>
+          管理员名称
+          <input id="setupName" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          管理员密码
+          <input id="setupPassword" type="password" autocomplete="new-password" minlength="4" required />
+        </label>
+        <button type="submit">创建并进入</button>
+      </form>
+    </dialog>
+
+    <dialog id="loginDialog" class="modal">
+      <form id="loginForm" method="dialog" class="modal-card">
+        <div class="modal-title-row">
+          <h2>管理员认证</h2>
+          <button class="ghost-icon" id="closeLogin" type="button" aria-label="关闭">×</button>
+        </div>
+        <p>认证后可以编辑排班、人员和会议规则。</p>
+        <label>
+          管理员名称
+          <input id="loginName" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          管理员密码
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <p id="loginError" class="form-error" role="alert"></p>
+        <button type="submit">登录</button>
+      </form>
+    </dialog>
+
+    <template id="meetingCardTemplate">
+      <article class="meeting-card">
+        <div class="card-top">
+          <div>
+            <p class="eyebrow meeting-kind"></p>
+            <h3></h3>
+          </div>
+          <span class="frequency-badge"></span>
+        </div>
+        <div class="schedule-pair">
+          <div class="schedule-box current">
+            <span>本次</span>
+            <strong class="current-host"></strong>
+            <time class="current-date"></time>
+          </div>
+          <div class="schedule-box next">
+            <span>下次</span>
+            <strong class="next-host"></strong>
+            <time class="next-date"></time>
+          </div>
+        </div>
+        <div class="admin-tools admin-only">
+          <label>
+            会议名称
+            <input class="meeting-title-input" type="text" />
+          </label>
+          <label>
+            开始日期
+            <input class="start-date-input" type="date" />
+          </label>
+          <label>
+            周期
+            <select class="interval-select">
+              <option value="1">每周</option>
+              <option value="2">每两周</option>
+              <option value="3">每三周</option>
+              <option value="4">每四周</option>
+            </select>
+          </label>
+          <label>
+            星期
+            <select class="weekday-select">
+              <option value="0">周日</option>
+              <option value="1">周一</option>
+              <option value="2">周二</option>
+              <option value="3">周三</option>
+              <option value="4">周四</option>
+              <option value="5">周五</option>
+              <option value="6">周六</option>
+            </select>
+          </label>
+          <button class="advance-btn" type="button">推进到下次</button>
+          <button class="delete-meeting-btn" type="button">删除会议</button>
+        </div>
+        <div class="meeting-roster admin-only">
+          <div class="roster-head">
+            <h4>人员与顺序</h4>
+            <form class="inline-form roster-form">
+              <input class="roster-name" type="text" placeholder="输入姓名" autocomplete="off" />
+              <button type="submit">添加</button>
+            </form>
+          </div>
+          <div class="people-list roster-list"></div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "pm-schedule-system",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "npx vercel dev"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
