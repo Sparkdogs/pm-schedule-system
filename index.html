@@ -12,10 +12,13 @@
         <p class="eyebrow">内部排班展示</p>
         <h1>PM排班管理系统</h1>
       </div>
-      <button id="adminEntry" class="admin-pill" type="button" aria-label="管理员入口">
-        <span id="adminStatusDot" class="status-dot"></span>
-        <span id="adminStatusText">管理员</span>
-      </button>
+      <div class="top-actions">
+        <button id="resetEntry" class="reset-pill" type="button">忘记密码</button>
+        <button id="adminEntry" class="admin-pill" type="button" aria-label="管理员入口">
+          <span id="adminStatusDot" class="status-dot"></span>
+          <span id="adminStatusText">管理员</span>
+        </button>
+      </div>
     </header>
 
     <main class="shell">
@@ -89,6 +92,22 @@
         </label>
         <p id="loginError" class="form-error" role="alert"></p>
         <button type="submit">登录</button>
+      </form>
+    </dialog>
+
+    <dialog id="resetDialog" class="modal">
+      <form id="resetForm" method="dialog" class="modal-card">
+        <div class="modal-title-row">
+          <h2>重置管理员</h2>
+          <button class="ghost-icon" id="closeReset" type="button" aria-label="关闭">×</button>
+        </div>
+        <p>输入重置码后，管理员用户名和密码会被清空，需要重新创建管理员。排班数据会保留。</p>
+        <label>
+          重置码
+          <input id="resetCode" type="password" autocomplete="off" required />
+        </label>
+        <p id="resetError" class="form-error" role="alert"></p>
+        <button type="submit">重置管理员</button>
       </form>
     </dialog>
 

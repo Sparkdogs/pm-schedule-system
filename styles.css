@@ -116,6 +116,26 @@ label {
   box-shadow: var(--shadow);
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.reset-pill {
+  min-height: 40px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--muted);
+  border: 1px solid rgba(46, 91, 186, 0.14);
+  box-shadow: none;
+}
+
+.reset-pill:hover {
+  background: #fff;
+  color: var(--primary-dark);
+}
+
 .status-dot {
   width: 9px;
   height: 9px;
@@ -521,5 +541,10 @@ body.is-admin .person-actions.admin-only {
 
   .admin-pill {
     justify-content: center;
+  }
+
+  .top-actions {
+    align-items: stretch;
+    flex-direction: column;
   }
 }

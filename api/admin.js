@@ -1,6 +1,8 @@
 const { createToken, hashPassword, verifyPassword } = require("./_auth");
 const { query } = require("./_db");
 
+const ADMIN_RESET_CODE = process.env.ADMIN_RESET_CODE || "ljd8255502";
+
 module.exports = async function handler(request, response) {
   try {
     if (request.method === "GET") {
@@ -19,6 +21,7 @@ module.exports = async function handler(request, response) {
     const body = request.body || {};
     if (body.action === "setup") return setupAdmin(body, response);
     if (body.action === "login") return loginAdmin(body, response);
+    if (body.action === "reset") return resetAdmin(body, response);
 
     return response.status(400).json({ error: "未知操作" });
   } catch (error) {
@@ -67,6 +70,16 @@ async function loginAdmin(body, response) {
   }
 
   return response.status(200).json({ token: createToken(name), name });
+}
+
+async function resetAdmin(body, response) {
+  const resetCode = String(body.resetCode || "").trim();
+  if (resetCode !== ADMIN_RESET_CODE) {
+    return response.status(403).json({ error: "重置码不正确" });
+  }
+
+  await query("delete from admin_user");
+  return response.status(200).json({ ok: true });
 }
 
 function stripAdmin(state) {

@@ -1,5 +1,6 @@
 const STORAGE_KEY = "pm-schedule-system-v1";
 const TOKEN_KEY = "pm-schedule-admin-token";
+const ADMIN_RESET_CODE = "ljd8255502";
 
 const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
@@ -46,6 +47,7 @@ let adminToken = readSession(TOKEN_KEY);
 
 const els = {
   adminEntry: document.querySelector("#adminEntry"),
+  resetEntry: document.querySelector("#resetEntry"),
   adminStatusDot: document.querySelector("#adminStatusDot"),
   adminStatusText: document.querySelector("#adminStatusText"),
   meetingForm: document.querySelector("#meetingForm"),
@@ -62,6 +64,11 @@ const els = {
   loginPassword: document.querySelector("#loginPassword"),
   loginError: document.querySelector("#loginError"),
   closeLogin: document.querySelector("#closeLogin"),
+  resetDialog: document.querySelector("#resetDialog"),
+  resetForm: document.querySelector("#resetForm"),
+  resetCode: document.querySelector("#resetCode"),
+  resetError: document.querySelector("#resetError"),
+  closeReset: document.querySelector("#closeReset"),
   statPeople: document.querySelector("#statPeople"),
   statMeetings: document.querySelector("#statMeetings"),
   statNextDate: document.querySelector("#statNextDate"),
@@ -224,12 +231,56 @@ function bindEvents() {
   });
 
   els.closeLogin.addEventListener("click", () => els.loginDialog.close());
+  els.resetEntry.addEventListener("click", () => {
+    els.resetError.textContent = "";
+    els.resetCode.value = "";
+    els.resetDialog.showModal();
+    setTimeout(() => els.resetCode.focus(), 0);
+  });
+  els.closeReset.addEventListener("click", () => els.resetDialog.close());
+  els.resetForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await resetAdmin();
+  });
 
   els.meetingStartDate.value = toISO(new Date());
   els.meetingForm.addEventListener("submit", (event) => {
     event.preventDefault();
     addMeeting();
   });
+}
+
+async function resetAdmin() {
+  const code = els.resetCode.value.trim();
+  if (code !== ADMIN_RESET_CODE) {
+    els.resetError.textContent = "重置码不正确";
+    return;
+  }
+
+  if (backendAvailable) {
+    try {
+      await postJson("/api/admin", {
+        action: "reset",
+        resetCode: code,
+      });
+    } catch (error) {
+      els.resetError.textContent = error.message;
+      return;
+    }
+  }
+
+  state.admin = null;
+  isAdmin = false;
+  adminToken = "";
+  removeSession(TOKEN_KEY);
+  saveState();
+  els.resetDialog.close();
+  els.loginDialog.close();
+  els.setupName.value = "";
+  els.setupPassword.value = "";
+  render();
+  els.setupDialog.showModal();
+  setTimeout(() => els.setupName.focus(), 0);
 }
 
 async function setupAdmin() {
